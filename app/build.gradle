@@ -2,14 +2,28 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
 }
+
+// Allows the release workflow to inject the version derived from the pushed
+// tag, e.g. -PversionName=1.2.0 -PversionCode=42.
+def appVersionName = (findProperty('versionName') ?: '1.0').toString()
+def appVersionCode = (findProperty('versionCode') ?: '1').toString().toInteger()
+
 android {
     namespace 'com.newmitra.electric'
     compileSdk 35
+    buildToolsVersion '35.0.0'
     defaultConfig {
         applicationId 'com.newmitra.electric'
         minSdk 23
         targetSdk 28
-        versionCode 1
-        versionName '1.0'
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
     }
 }
