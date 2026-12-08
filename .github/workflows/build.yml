@@ -61,11 +61,41 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Mirrors the Docker build: install the same pinned command-line tools and
+      # SDK packages explicitly. The setup-android action currently tries to
+      # install the removed legacy "tools" package, which fails the job.
+      - name: Install Android SDK 35
+        env:
+          ANDROID_CMDLINE_TOOLS_VERSION: 11076708
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip" \
+            -o "$RUNNER_TEMP/cmdline-tools.zip"
+          unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          rm "$RUNNER_TEMP/cmdline-tools.zip"
+
+          # "yes" exits with SIGPIPE once sdkmanager stops reading, so disable
+          # pipefail for this single command.
+          set +o pipefail
+          yes | sdkmanager --licenses > /dev/null
+          set -o pipefail
+
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          sdkmanager --list_installed
+
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -79,7 +109,7 @@ jobs:
         run: |
           # Release name without the leading "v"; code stays monotonic.
           version_name="${VERSION_NAME#v}"
-          gradle --no-daemon clean :app:assembleDebug :app:testDebugUnitTest \
+          gradle --no-daemon --console=plain clean :app:assembleDebug :app:testDebugUnitTest \
             -PversionName="${version_name}" \
             -PversionCode="${VERSION_CODE}"
 
