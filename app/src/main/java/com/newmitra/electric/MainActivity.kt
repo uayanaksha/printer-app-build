@@ -46,7 +46,7 @@ class MainActivity : Activity() {
     private fun text(s: String, size: Float = 15f, bold: Boolean = false): TextView =
         TextView(this).apply { text=s; textSize=size; setTextColor(0xFF202A26.toInt()); if (bold) setTypeface(null, Typeface.BOLD); setPadding(dp(4),dp(7),dp(4),dp(7)) }
     private fun field(hint: String, number: Boolean = false): EditText =
-        EditText(this).apply { this.hint=hint; textSize=15f; singleLine=true; setPadding(dp(10),0,dp(10),0); if(number) inputType=android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL }
+        EditText(this).apply { this.hint=hint; textSize=15f; isSingleLine=true; setPadding(dp(10),0,dp(10),0); if(number) inputType=android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL }
     private fun button(label: String, action: () -> Unit) = Button(this).apply { text=label; setTextColor(-1); setBackgroundColor(green); setOnClickListener { action() } }
     private fun screen(title: String) {
         root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(0xFFF4F7F5.toInt()); setPadding(dp(16),dp(12),dp(16),dp(18)) }
