@@ -17,6 +17,57 @@ This Android Studio project contains a native billing app for New Mitra Electric
 4. Select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 5. Android Studio creates the APK under `app/build/outputs/apk/debug/app-debug.apk`.
 
+## Build and test with Docker
+The repository includes a `Dockerfile` that builds the debug APK and a Compose
+setup that launches it in a headless Android emulator.
+
+Requirements: Docker with Compose v2, on a Linux host with hardware
+virtualization enabled (`/dev/kvm`). The emulator image is
+`budtmo/docker-android:emulator_11.0` (Android 11 / API 30).
+
+Build the APK only (written to `dist/app-debug.apk`):
+```sh
+make docker-apk
+# equivalent: docker build --target apk --output type=local,dest=dist .
+```
+
+Build the APK, boot the emulator, install and launch the app, and run the smoke
+test:
+```sh
+make docker-test
+```
+
+The smoke test verifies that `MainActivity` is the focused window and writes
+`artifacts/screenshot.png` and `artifacts/logcat.txt`. The emulator's web UI is
+available at <http://localhost:6080>. Stop it afterwards with:
+```sh
+make docker-stop
+```
+
+Ports and the emulator image can be overridden with `EMULATOR_ADB_PORT`,
+`EMULATOR_VNC_PORT` and `ANDROID_EMULATOR_IMAGE`. Bluetooth printing cannot be
+exercised on an emulator; test that on a physical phone.
+
+## Release a new version
+Publishing is driven by version tags. Tag a commit that is already on `main`
+and push the tag:
+```sh
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+The GitHub Actions workflow then:
+1. Verifies the tagged commit is on the default branch (`main`).
+2. Builds the debug APK with `versionName` taken from the tag (`1.2.0`) and a
+   monotonically increasing `versionCode` from the workflow run number.
+3. Uploads the APK as a workflow artifact and attaches it to a GitHub Release
+   for the existing tag.
+
+Tags with a hyphen, such as `v1.2.0-beta.1`, are published as pre-releases.
+Pushing an ordinary branch or an untagged commit no longer publishes a release.
+An existing tag can be rebuilt manually from **Actions > Build and Release
+Android APK > Run workflow** by entering the tag name.
+
 ## First use
 - Pair the thermal printer from Android Settings > Bluetooth before printing.
 - Grant the Bluetooth permission when prompted.
