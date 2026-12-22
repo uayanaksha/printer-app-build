@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         itemsBox=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }; root.addView(itemsBox)
         addItem()
         root.addView(button("+ Add item") { addItem() })
-        discount=field("Discount amount (₹)",true); gstRate=field("GST rate % (default 18)",true).apply { setText("18") }
+        discount=field("Discount amount (INR)",true); gstRate=field("GST rate % (default 18)",true).apply { setText("18") }
         root.addView(discount)
         root.addView(gstRate)
         root.addView(button("CALCULATE & PREVIEW") { preview() })
@@ -81,14 +81,14 @@ class MainActivity : Activity() {
     }
     private fun addItem() {
         val line=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        val n=field("Product",false); val q=field("Qty",true).apply { setText("1") }; val p=field("Rate ₹",true)
+        val n=field("Product",false); val q=field("Qty",true).apply { setText("1") }; val p=field("Rate INR",true)
         line.addView(n,LinearLayout.LayoutParams(0,dp(54),2f))
         line.addView(q,LinearLayout.LayoutParams(0,dp(54),0.8f))
         line.addView(p,LinearLayout.LayoutParams(0,dp(54),1.2f))
         itemsBox.addView(line); rows.add(ItemRow(n,q,p))
     }
     private fun number(e: EditText) = e.text.toString().toDoubleOrNull() ?: 0.0
-    private fun money(v: Double) = "₹" + String.format(Locale("en","IN"),"%.2f",v)
+    private fun money(v: Double) = "INR" + String.format(Locale("en","IN"),"%.2f",v)
     private fun calculate(): JSONObject {
         val arr=JSONArray(); var subtotal=0.0
         rows.forEach { r ->
