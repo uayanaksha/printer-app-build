@@ -304,8 +304,8 @@ class MainActivity : Activity() {
 
         val info = card()
         info.addView(label("BUSINESS DETAILS"))
-        info.addView(text("Habra Jessore Road, Opposite of BOI", 14.5f))
-        info.addView(text("North 24 Parganas, WB – 743263", 14.5f))
+        info.addView(text("99/1 Jessore Road Habra (Opposite to Raja Market)", 14.5f))
+        info.addView(text("North 24 Parganas, West Bengal – 743263", 14.5f))
         info.addView(text("Mobile: 9434568859", 14.5f, true, C_PRIMARY).apply {
             setPadding(0, dp(6), 0, 0)
         })
